@@ -92,12 +92,124 @@ main {
     padding: 2.5rem 1.5rem;
 }
 
+.main-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+/* ==========================================================================
+   Filter Sidebar & Controls
+   ========================================================================== */
+.filter-sidebar {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    position: sticky;
+    top: 110px;
+}
+
+.filter-sidebar h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1.25rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.5rem;
+}
+
+.filter-group {
+    margin-bottom: 1.25rem;
+}
+
+.filter-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.range-inputs {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.range-inputs input,
+.filter-group input[type="text"] {
+    width: 100%;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    outline: none;
+}
+
+.range-inputs input:focus,
+.filter-group input[type="text"]:focus {
+    border-color: var(--accent);
+}
+
+.checkbox-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.checkbox-grid label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    text-transform: none;
+    cursor: pointer;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.btn-apply {
+    flex: 1;
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.6rem;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-reset {
+    display: inline-block;
+    padding: 0.6rem 1rem;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.btn-reset:hover {
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+}
+
 /* ==========================================================================
    Artist Grid & Cards (Homepage)
    ========================================================================== */
 .artist-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 2rem;
 }
 
@@ -120,7 +232,7 @@ main {
 
 .image-wrapper {
     width: 100%;
-    padding-top: 100%; /* 1:1 Aspect Ratio */
+    padding-top: 100%;
     position: relative;
     overflow: hidden;
     background-color: #090d16;
@@ -149,6 +261,16 @@ main {
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-primary);
+}
+
+.no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-secondary);
+    background-color: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border-color);
 }
 
 /* ==========================================================================
@@ -220,7 +342,6 @@ main {
     font-weight: 500;
 }
 
-/* Tour & Concert Section */
 .tour-content h2 {
     font-size: 1.5rem;
     margin-bottom: 1.5rem;
@@ -251,9 +372,6 @@ main {
     color: #a5b4fc;
     text-transform: capitalize;
     margin-bottom: 0.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
 }
 
 .relation-card ul {
@@ -267,7 +385,7 @@ main {
 }
 
 /* ==========================================================================
-   Footer
+   Footer & Responsiveness
    ========================================================================== */
 footer {
     border-top: 1px solid var(--border-color);
@@ -278,11 +396,12 @@ footer {
     margin-top: auto;
 }
 
-/* Responsive Design */
 @media (max-width: 850px) {
+    .main-layout,
     .artist-detail {
         grid-template-columns: 1fr;
     }
+    .filter-sidebar,
     .sidebar-card {
         position: static;
     }

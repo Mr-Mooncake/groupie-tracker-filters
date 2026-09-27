@@ -51,3 +51,19 @@ type ArtistData struct {
 	Dates     []string
 	Relations map[string][]string
 }
+
+// FilterOptions holds all parsed values from the filter form
+type FilterOptions struct {
+	CreationMin int
+	CreationMax int
+	AlbumMin    int
+	AlbumMax    int
+	Members     []int
+	Location    string
+}
+
+// IndexData passes both artists and current filter states to index.html
+type IndexData struct {
+	Artists []Artist
+	Filters FilterOptions
+}

@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	"groupie-tracker/pkg"
+	"groupie-tracker-filters/pkg"
 )
 
 func main() {

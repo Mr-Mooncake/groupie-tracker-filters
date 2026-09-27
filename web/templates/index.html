@@ -12,9 +12,70 @@
         <p>Explore bands, members, concert dates, and tour locations</p>
     </header>
 
-    <main>
-        <div class="artist-grid">
-            {{range .}}
+    <main class="main-layout">
+        <!-- Filter Sidebar -->
+        <aside class="filter-sidebar">
+            <h3>Filter Artists</h3>
+            <form action="/" method="GET" class="filter-form">
+                <!-- 1. Creation Date Range -->
+                <div class="filter-group">
+                    <label>Creation Year Range</label>
+                    <div class="range-inputs">
+                        <input type="number" name="creation_min" placeholder="Min (1950)" value="{{if .Filters.CreationMin}}{{.Filters.CreationMin}}{{end}}">
+                        <input type="number" name="creation_max" placeholder="Max (2025)" value="{{if .Filters.CreationMax}}{{.Filters.CreationMax}}{{end}}">
+                    </div>
+                </div>
+
+                <!-- 2. First Album Year Range -->
+                <div class="filter-group">
+                    <label>First Album Year</label>
+                    <div class="range-inputs">
+                        <input type="number" name="album_min" placeholder="Min (1960)" value="{{if .Filters.AlbumMin}}{{.Filters.AlbumMin}}{{end}}">
+                        <input type="number" name="album_max" placeholder="Max (2025)" value="{{if .Filters.AlbumMax}}{{.Filters.AlbumMax}}{{end}}">
+                    </div>
+                </div>
+
+               <!-- 3. Member Count Checkboxes -->
+                <div class="filter-group">
+                    <label>Number of Members</label>
+                    <div class="checkbox-grid">
+                        <label>
+                            <input type="checkbox" name="members" value="1" {{if contains .Filters.Members 1}}checked{{end}}> 1 Member
+                        </label>
+                        <label>
+                            <input type="checkbox" name="members" value="2" {{if contains .Filters.Members 2}}checked{{end}}> 2 Members
+                        </label>
+                        <label>
+                            <input type="checkbox" name="members" value="3" {{if contains .Filters.Members 3}}checked{{end}}> 3 Members
+                        </label>
+                        <label>
+                            <input type="checkbox" name="members" value="4" {{if contains .Filters.Members 4}}checked{{end}}> 4 Members
+                        </label>
+                        <label>
+                            <input type="checkbox" name="members" value="5" {{if contains .Filters.Members 5}}checked{{end}}> 5 Members
+                        </label>
+                        <label>
+                            <input type="checkbox" name="members" value="6" {{if contains .Filters.Members 6}}checked{{end}}> 6+ Members
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. Concert Location Search -->
+                <div class="filter-group">
+                    <label>Concert Location</label>
+                    <input type="text" name="location" placeholder="e.g., london, usa, paris" value="{{.Filters.Location}}">
+                </div>
+
+                <div class="filter-actions">
+                    <button type="submit" class="btn-apply">Apply Filters</button>
+                    <a href="/" class="btn-reset">Reset</a>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Artist Grid -->
+        <section class="artist-grid">
+            {{range .Artists}}
             <a href="/artist?id={{.ID}}" class="artist-card">
                 <div class="image-wrapper">
                     <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
@@ -24,9 +85,11 @@
                 </div>
             </a>
             {{else}}
-            <p>No artists found.</p>
+            <div class="no-results">
+                <p>No artists match your filter criteria.</p>
+            </div>
             {{end}}
-        </div>
+        </section>
     </main>
 
     <footer>
