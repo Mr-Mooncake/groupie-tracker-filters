@@ -3,40 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Groupie Tracker</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <title>Groupie Tracker - Filters</title>
+    <link rel="stylesheet" href="/static/style.css?v=2">
 </head>
 <body>
     <header>
         <h1>Groupie Tracker</h1>
-        <p>Explore bands, members, concert dates, and tour locations</p>
-
-        <form class="search-box" action="/search" method="GET">
-            <input type="text" name="q" placeholder="Search artists, members, locations..." autocomplete="off" required>
-            <button type="submit">Search</button>
-        </form>
-        <a href="/random" class="random-btn">Discover Artist</a>
+        <p>Filter bands by creation year, first album date, member count, and locations</p>
+        <a href="/random" class="random-btn">⚡ Discover Random Artist</a>
     </header>
 
-    <main>
-        <div class="artist-grid">
-            {{range .}}
+    <main class="main-layout">
+        <aside class="filter-sidebar">
+            <form action="/filter" method="GET" id="filter-form">
+                <div class="filter-header">
+                    <h3>Filters</h3>
+                    <a href="/" class="reset-icon-btn">↺ Reset All</a>
+                </div>
+
+                <!-- Range: Creation Date -->
+                <div class="filter-group">
+                    <div class="filter-label-row">
+                        <span class="filter-title">Creation Date</span>
+                        <span class="filter-badge" id="creation-val">{{.SelectedCreationMin}} - {{.SelectedCreationMax}}</span>
+                    </div>
+                    <div class="range-inputs">
+                        <input type="range" name="creation_min" min="{{.CreationMin}}" max="{{.CreationMax}}" value="{{.SelectedCreationMin}}">
+                        <input type="range" name="creation_max" min="{{.CreationMin}}" max="{{.CreationMax}}" value="{{.SelectedCreationMax}}">
+                    </div>
+                </div>
+
+                <!-- Range: First Album Date -->
+                <div class="filter-group">
+                    <div class="filter-label-row">
+                        <span class="filter-title">First Album</span>
+                        <span class="filter-badge" id="album-val">{{.SelectedAlbumMin}} - {{.SelectedAlbumMax}}</span>
+                    </div>
+                    <div class="range-inputs">
+                        <input type="range" name="album_min" min="{{.AlbumMin}}" max="{{.AlbumMax}}" value="{{.SelectedAlbumMin}}">
+                        <input type="range" name="album_max" min="{{.AlbumMin}}" max="{{.AlbumMax}}" value="{{.SelectedAlbumMax}}">
+                    </div>
+                </div>
+
+                <!-- Checkbox: Number of Members -->
+                <div class="filter-group">
+                    <div class="filter-label-row">
+                        <span class="filter-title">Members Count</span>
+                    </div>
+                    <div class="checkbox-grid">
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="1"> 1</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="2"> 2</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="3"> 3</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="4"> 4</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="5"> 5</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="6"> 6</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="7"> 7</label>
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="8"> 8</label>
+                    </div>
+                </div>
+
+                <!-- Checkbox: Concert Locations -->
+                <div class="filter-group">
+                    <div class="filter-label-row">
+                        <span class="filter-title">Concert Locations</span>
+                    </div>
+                    <details class="location-details">
+                        <summary>Show locations</summary>
+                        <div class="location-scroll">
+                            {{range .AllLocations}}
+                            <label class="location-item">
+                                <input type="checkbox" name="locations" value="{{.}}">
+                                <span>{{.}}</span>
+                            </label>
+                            {{end}}
+                        </div>
+                    </details>
+                </div>
+
+                <button type="submit" class="submit-btn">Apply Filters</button>
+            </form>
+        </aside>
+
+        <section class="artist-grid">
+            {{range .Artists}}
             <a href="/artist?id={{.ID}}" class="artist-card">
                 <div class="image-wrapper">
                     <img src="{{.Image}}" alt="{{.Name}}" loading="lazy">
                 </div>
                 <div class="card-info">
                     <h2>{{.Name}}</h2>
+                    <p class="sub-info">Created: {{.CreationDate}} • Album: {{.FirstAlbum}}</p>
                 </div>
             </a>
             {{else}}
-            <p>No artists found.</p>
+            <p class="no-results">No artists match your selected filter criteria.</p>
             {{end}}
-        </div>
+        </section>
     </main>
 
     <footer>
-        <p>&copy; Yaser, Hashim, Hussain</p>
+        <p>&copy; Groupie Tracker Project</p>
     </footer>
 </body>
 </html>

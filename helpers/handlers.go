@@ -6,13 +6,13 @@ import (
 	"log"
 	"math/rand"
 	"net/http"
+	"sort"
 	"strconv"
-	"strings"
 )
 
-// HandleHome answers GET / with the homepage and artist list.
+// HandleHome answers GET / and GET /filter with filtered artist cards.
 func HandleHome(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Path != "/" {
+	if r.URL.Path != "/" && r.URL.Path != "/filter" {
 		RenderError(w, http.StatusNotFound, "404 Page Not Found")
 		return
 	}
@@ -22,17 +22,97 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	artists, err := FetchAllArtists()
+	artists, relations, err := GetData()
 	if err != nil {
-		log.Printf("Error fetching artists: %v", err)
+		log.Printf("Error fetching data: %v", err)
 		RenderError(w, http.StatusInternalServerError, "500 Internal Server Error")
 		return
 	}
 
-	RenderPage(w, "index.html", artists)
+	// Calculate absolute min/max range bounds across the dataset
+	cMin, cMax := 2026, 0
+	aMin, aMax := 2026, 0
+	locSet := make(map[string]bool)
+
+	for _, a := range artists {
+		if a.CreationDate < cMin {
+			cMin = a.CreationDate
+		}
+		if a.CreationDate > cMax {
+			cMax = a.CreationDate
+		}
+
+		yr := ExtractFirstAlbumYear(a.FirstAlbum)
+		if yr > 0 {
+			if yr < aMin {
+				aMin = yr
+			}
+			if yr > aMax {
+				aMax = yr
+			}
+		}
+	}
+
+	for _, r := range relations {
+		for loc := range r.DatesLocations {
+			locSet[FormatLocation(loc)] = true
+		}
+	}
+
+	var allLocations []string
+	for l := range locSet {
+		allLocations = append(allLocations, l)
+	}
+	sort.Strings(allLocations)
+
+	// Extract selected values from query parameters or default to bounds
+	sCMin := parseQueryInt(r, "creation_min", cMin)
+	sCMax := parseQueryInt(r, "creation_max", cMax)
+	sAMin := parseQueryInt(r, "album_min", aMin)
+	sAMax := parseQueryInt(r, "album_max", aMax)
+
+	var selectedMembers []int
+	for _, mStr := range r.URL.Query()["members"] {
+		if val, err := strconv.Atoi(mStr); err == nil {
+			selectedMembers = append(selectedMembers, val)
+		}
+	}
+
+	selectedLocations := r.URL.Query()["locations"]
+
+	filteredArtists := ApplyFilters(artists, relations, sCMin, sCMax, sAMin, sAMax, selectedMembers, selectedLocations)
+
+	data := FilterData{
+		Artists:             filteredArtists,
+		AllLocations:        allLocations,
+		CreationMin:         cMin,
+		CreationMax:         cMax,
+		SelectedCreationMin: sCMin,
+		SelectedCreationMax: sCMax,
+		AlbumMin:            aMin,
+		AlbumMax:            aMax,
+		SelectedAlbumMin:    sAMin,
+		SelectedAlbumMax:    sAMax,
+		SelectedMembers:     selectedMembers,
+		SelectedLocations:   selectedLocations,
+	}
+
+	RenderPage(w, "index.html", data)
 }
 
-// HandleArtist answers GET /artist?id=... with artist details and concert dates.
+func parseQueryInt(r *http.Request, key string, defaultVal int) int {
+	valStr := r.URL.Query().Get(key)
+	if valStr == "" {
+		return defaultVal
+	}
+	val, err := strconv.Atoi(valStr)
+	if err != nil {
+		return defaultVal
+	}
+	return val
+}
+
+// HandleArtist answers GET /artist?id=...
 func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		RenderError(w, http.StatusMethodNotAllowed, "405 Method Not Allowed")
@@ -63,27 +143,6 @@ func HandleArtist(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RenderPage(w, "artist.html", artistDetail)
-}
-
-// HandleSearch answers GET /search?q=... by showing a results page.
-func HandleSearch(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		RenderError(w, http.StatusMethodNotAllowed, "405 Method Not Allowed")
-		return
-	}
-	artists, relations, err := GetData()
-	if err != nil {
-		RenderError(w, http.StatusInternalServerError, "500 Internal Server Error")
-		return
-	}
-
-	query := strings.TrimSpace(r.URL.Query().Get("q"))
-	data := struct {
-		Query   string
-		Results []SearchResult
-	}{query, Search(query, artists, relations)}
-
-	RenderPage(w, "search.html", data)
 }
 
 // HandleRandom answers GET /random by redirecting to a random artist page.

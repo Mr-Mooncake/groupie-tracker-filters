@@ -26,6 +26,21 @@ type ArtistDetail struct {
 	Relations map[string][]string
 }
 
+type FilterData struct {
+	Artists             []Artist
+	AllLocations        []string
+	CreationMin         int
+	CreationMax         int
+	SelectedCreationMin int
+	SelectedCreationMax int
+	AlbumMin            int
+	AlbumMax            int
+	SelectedAlbumMin    int
+	SelectedAlbumMax    int
+	SelectedMembers     []int
+	SelectedLocations   []string
+}
+
 type ErrorData struct {
 	StatusCode int
 	Message    string
