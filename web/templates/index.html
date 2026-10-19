@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Groupie Tracker - Filters</title>
-    <link rel="stylesheet" href="/static/style.css?v=2">
+    <link rel="stylesheet" href="/static/style.css?v=3">
 </head>
 <body>
     <header>
@@ -104,5 +104,45 @@
     <footer>
         <p>&copy; Groupie Tracker Project</p>
     </footer>
+
+    <script>
+        // Live-update each range badge and keep min <= max while dragging.
+        function bindRange(minName, maxName, badgeId) {
+            const minInput = document.querySelector('input[name="' + minName + '"]');
+            const maxInput = document.querySelector('input[name="' + maxName + '"]');
+            const badge = document.getElementById(badgeId);
+
+            function update(e) {
+                let lo = parseInt(minInput.value, 10);
+                let hi = parseInt(maxInput.value, 10);
+                if (lo > hi) {
+                    if (e && e.target === minInput) {
+                        maxInput.value = lo;
+                        hi = lo;
+                    } else {
+                        minInput.value = hi;
+                        lo = hi;
+                    }
+                }
+                badge.textContent = lo + " - " + hi;
+            }
+
+            minInput.addEventListener("input", update);
+            maxInput.addEventListener("input", update);
+            update();
+        }
+
+        bindRange("creation_min", "creation_max", "creation-val");
+        bindRange("album_min", "album_max", "album-val");
+
+        // Re-check the members/locations that were selected in the URL.
+        const params = new URLSearchParams(window.location.search);
+        ["members", "locations"].forEach(function (name) {
+            const selected = params.getAll(name);
+            document.querySelectorAll('input[name="' + name + '"]').forEach(function (box) {
+                box.checked = selected.includes(box.value);
+            });
+        });
+    </script>
 </body>
 </html>

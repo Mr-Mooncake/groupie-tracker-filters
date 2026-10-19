@@ -29,29 +29,10 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Calculate absolute min/max range bounds across the dataset
-	cMin, cMax := 2026, 0
-	aMin, aMax := 2026, 0
+	// Fixed slider bounds so every possible year is reachable
+	cMin, cMax := MinYear, MaxYear
+	aMin, aMax := MinYear, MaxYear
 	locSet := make(map[string]bool)
-
-	for _, a := range artists {
-		if a.CreationDate < cMin {
-			cMin = a.CreationDate
-		}
-		if a.CreationDate > cMax {
-			cMax = a.CreationDate
-		}
-
-		yr := ExtractFirstAlbumYear(a.FirstAlbum)
-		if yr > 0 {
-			if yr < aMin {
-				aMin = yr
-			}
-			if yr > aMax {
-				aMax = yr
-			}
-		}
-	}
 
 	for _, r := range relations {
 		for loc := range r.DatesLocations {
@@ -70,6 +51,10 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 	sCMax := parseQueryInt(r, "creation_max", cMax)
 	sAMin := parseQueryInt(r, "album_min", aMin)
 	sAMax := parseQueryInt(r, "album_max", aMax)
+
+	// Keep selections inside the bounds and in the right order
+	sCMin, sCMax = clampRange(sCMin, sCMax, cMin, cMax)
+	sAMin, sAMax = clampRange(sAMin, sAMax, aMin, aMax)
 
 	var selectedMembers []int
 	for _, mStr := range r.URL.Query()["members"] {
@@ -98,6 +83,26 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 	}
 
 	RenderPage(w, "index.html", data)
+}
+
+// Year bounds for the creation date and first album sliders.
+const (
+	MinYear = 1900
+	MaxYear = 2026
+)
+
+// clampRange keeps lo/hi within [min, max] and swaps them if reversed.
+func clampRange(lo, hi, min, max int) (int, int) {
+	if lo < min {
+		lo = min
+	}
+	if hi > max {
+		hi = max
+	}
+	if lo > hi {
+		lo, hi = hi, lo
+	}
+	return lo, hi
 }
 
 func parseQueryInt(r *http.Request, key string, defaultVal int) int {
