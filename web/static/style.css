@@ -508,3 +508,132 @@ footer {
         position: static;
     }
 }
+
+
+/* ---- Artist Detail Page ---- */
+.artist-detail {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+.sidebar-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(10px);
+}
+.sidebar-card img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    border: 1px solid var(--border-subtle);
+}
+
+.meta-group {
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+.meta-group:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.meta-label {
+    display: block;
+    color: var(--accent-gold);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+}
+.meta-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.member-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+}
+.tag {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(229, 185, 90, 0.22);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+}
+.tag:hover {
+    background: rgba(229, 185, 90, 0.12);
+    border-color: var(--accent-gold);
+    color: var(--text-primary);
+}
+
+.tour-content h2 {
+    color: var(--accent-gold-light);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+}
+
+.relation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.25rem;
+}
+.relation-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.relation-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-accent);
+    box-shadow: 0 12px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(229, 185, 90, 0.12);
+}
+.relation-card h4 {
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Date list scrollable */
+.relation-card ul {
+    list-style: none;
+    color: var(--text-secondary);
+    max-height: 10rem;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+.relation-card li {
+    height: 2rem;
+    line-height: 2rem;
+    font-size: 0.9rem;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.05);
+}
+.relation-card li:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 760px) {
+    .artist-detail {
+        grid-template-columns: 1fr;
+    }
+}
