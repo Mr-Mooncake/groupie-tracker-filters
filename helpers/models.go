@@ -37,8 +37,9 @@ type FilterData struct {
 	AlbumMax            int
 	SelectedAlbumMin    int
 	SelectedAlbumMax    int
-	SelectedMembers     []int
-	SelectedLocations   []string
+	MemberCounts        []int           // checkbox options for member count
+	SelectedMembers     map[int]bool    // member counts ticked in the URL
+	SelectedLocations   map[string]bool // locations ticked in the URL
 }
 
 type ErrorData struct {

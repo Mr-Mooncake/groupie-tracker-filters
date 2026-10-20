@@ -57,13 +57,25 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 	sAMin, sAMax = clampRange(sAMin, sAMax, aMin, aMax)
 
 	var selectedMembers []int
+	memberSet := make(map[int]bool)
 	for _, mStr := range r.URL.Query()["members"] {
 		if val, err := strconv.Atoi(mStr); err == nil {
 			selectedMembers = append(selectedMembers, val)
+			memberSet[val] = true
 		}
 	}
 
 	selectedLocations := r.URL.Query()["locations"]
+	locationSet := make(map[string]bool)
+	for _, l := range selectedLocations {
+		locationSet[l] = true
+	}
+
+	// Member count options shown as checkboxes (1 to 8)
+	var memberCounts []int
+	for i := 1; i <= 8; i++ {
+		memberCounts = append(memberCounts, i)
+	}
 
 	filteredArtists := ApplyFilters(artists, relations, sCMin, sCMax, sAMin, sAMax, selectedMembers, selectedLocations)
 
@@ -78,8 +90,9 @@ func HandleHome(w http.ResponseWriter, r *http.Request) {
 		AlbumMax:            aMax,
 		SelectedAlbumMin:    sAMin,
 		SelectedAlbumMax:    sAMax,
-		SelectedMembers:     selectedMembers,
-		SelectedLocations:   selectedLocations,
+		MemberCounts:        memberCounts,
+		SelectedMembers:     memberSet,
+		SelectedLocations:   locationSet,
 	}
 
 	RenderPage(w, "index.html", data)

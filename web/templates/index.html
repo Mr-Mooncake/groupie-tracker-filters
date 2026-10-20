@@ -15,7 +15,7 @@
 
     <main class="main-layout">
         <aside class="filter-sidebar">
-            <form action="/filter" method="GET" id="filter-form">
+            <form action="/filter" method="GET">
                 <div class="filter-header">
                     <h3>Filters</h3>
                     <a href="/" class="reset-icon-btn">↺ Reset All</a>
@@ -25,7 +25,7 @@
                 <div class="filter-group">
                     <div class="filter-label-row">
                         <span class="filter-title">Creation Date</span>
-                        <span class="filter-badge" id="creation-val">{{.SelectedCreationMin}} - {{.SelectedCreationMax}}</span>
+                        <span class="filter-badge">{{.SelectedCreationMin}} - {{.SelectedCreationMax}}</span>
                     </div>
                     <div class="range-inputs">
                         <input type="range" name="creation_min" min="{{.CreationMin}}" max="{{.CreationMax}}" value="{{.SelectedCreationMin}}">
@@ -37,7 +37,7 @@
                 <div class="filter-group">
                     <div class="filter-label-row">
                         <span class="filter-title">First Album</span>
-                        <span class="filter-badge" id="album-val">{{.SelectedAlbumMin}} - {{.SelectedAlbumMax}}</span>
+                        <span class="filter-badge">{{.SelectedAlbumMin}} - {{.SelectedAlbumMax}}</span>
                     </div>
                     <div class="range-inputs">
                         <input type="range" name="album_min" min="{{.AlbumMin}}" max="{{.AlbumMax}}" value="{{.SelectedAlbumMin}}">
@@ -51,14 +51,9 @@
                         <span class="filter-title">Members Count</span>
                     </div>
                     <div class="checkbox-grid">
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="1"> 1</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="2"> 2</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="3"> 3</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="4"> 4</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="5"> 5</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="6"> 6</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="7"> 7</label>
-                        <label class="custom-checkbox"><input type="checkbox" name="members" value="8"> 8</label>
+                        {{range .MemberCounts}}
+                        <label class="custom-checkbox"><input type="checkbox" name="members" value="{{.}}" {{if index $.SelectedMembers .}}checked{{end}}> {{.}}</label>
+                        {{end}}
                     </div>
                 </div>
 
@@ -72,7 +67,7 @@
                         <div class="location-scroll">
                             {{range .AllLocations}}
                             <label class="location-item">
-                                <input type="checkbox" name="locations" value="{{.}}">
+                                <input type="checkbox" name="locations" value="{{.}}" {{if index $.SelectedLocations .}}checked{{end}}>
                                 <span>{{.}}</span>
                             </label>
                             {{end}}
@@ -105,44 +100,5 @@
         <p>&copy; Groupie Tracker Project</p>
     </footer>
 
-    <script>
-        // Live-update each range badge and keep min <= max while dragging.
-        function bindRange(minName, maxName, badgeId) {
-            const minInput = document.querySelector('input[name="' + minName + '"]');
-            const maxInput = document.querySelector('input[name="' + maxName + '"]');
-            const badge = document.getElementById(badgeId);
-
-            function update(e) {
-                let lo = parseInt(minInput.value, 10);
-                let hi = parseInt(maxInput.value, 10);
-                if (lo > hi) {
-                    if (e && e.target === minInput) {
-                        maxInput.value = lo;
-                        hi = lo;
-                    } else {
-                        minInput.value = hi;
-                        lo = hi;
-                    }
-                }
-                badge.textContent = lo + " - " + hi;
-            }
-
-            minInput.addEventListener("input", update);
-            maxInput.addEventListener("input", update);
-            update();
-        }
-
-        bindRange("creation_min", "creation_max", "creation-val");
-        bindRange("album_min", "album_max", "album-val");
-
-        // Re-check the members/locations that were selected in the URL.
-        const params = new URLSearchParams(window.location.search);
-        ["members", "locations"].forEach(function (name) {
-            const selected = params.getAll(name);
-            document.querySelectorAll('input[name="' + name + '"]').forEach(function (box) {
-                box.checked = selected.includes(box.value);
-            });
-        });
-    </script>
 </body>
 </html>
